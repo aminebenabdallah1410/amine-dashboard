@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMINE.EXE: The Human Operating System</title>
+<meta name="claude:search" content="An interactive personal introduction dashboard styled as a human operating system. Visitors click through a journey, personality traits, skills, values and funny bug reports on a dark, colourful card layout.">
+<style>
+:root{color-scheme:dark;--c:#22d3ee;--b:#3b82f6;--m:#a9b8d6;--line:#2a3f6b;--y:#fbbf24}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(800px 500px at 85% 0,#16386e,transparent),radial-gradient(700px 500px at 0 60%,#0d2b55,transparent),#070d1c;color:#fff;font:15px/1.5 "Segoe UI",system-ui,sans-serif;padding:20px}
+main{max-width:1200px;margin:auto;display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{grid-column:span 4;background:#14234599;backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;padding:20px;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--c);transform:translateY(-3px)}
+.w12{grid-column:span 12}.w8{grid-column:span 8}.w6{grid-column:span 6}
+h1{font:800 clamp(42px,8vw,88px)/1 Consolas,monospace;color:#fff;text-shadow:0 0 30px #22d3ee88}
+h2{font-size:18px;color:var(--c);margin-bottom:12px}
+.m{color:var(--m)}
+button{font:inherit;color:#fff;background:#1a2c55;border:1px solid var(--line);border-radius:8px;padding:7px 13px;cursor:pointer}
+button:hover,.on{border-color:var(--c);background:#1d4ed8}
+:focus-visible{outline:2px solid var(--c)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.out{margin-top:12px;min-height:70px;border-top:1px solid var(--line);padding-top:10px}
+#photo{width:96px;height:96px;border-radius:50%;border:3px solid var(--c);background-size:cover;background-position:center;font-size:36px;padding:0;margin-bottom:10px}
+li{margin:0 0 6px 18px}
+#toast{font-family:Consolas,monospace;color:var(--y)}
+svg{width:100%;max-width:380px;display:block;margin:auto}
+svg text{fill:#fff;font-size:11px}
+.bug{border-left:0;border-top:2px solid var(--y);padding-top:8px;margin-top:10px}
+@media(max-width:900px){.card,.w6{grid-column:span 6}.w8,.w12{grid-column:span 12}}
+@media(max-width:600px){.card,.w6{grid-column:span 12}}
+.present .edit{display:none}.present{font-size:18px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+header.card{background:linear-gradient(115deg,#2563ebcc,#7c3aedaa,#db2777aa)}
+header .m,header #toast{color:#fff}
+main>section:nth-of-type(3n+1){border-top:4px solid var(--c)}
+main>section:nth-of-type(3n+2){border-top:4px solid #f472b6}
+main>section:nth-of-type(3n){border-top:4px solid var(--y)}
+.time{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:4px}
+.time button{padding:14px;color:#0b1430;font-weight:700;border:0;border-radius:14px;transform:rotate(-2deg)}
+.time button:nth-child(even){transform:rotate(2deg)}
+.time button:nth-child(1){background:#67e8f9}.time button:nth-child(2){background:#fde047}.time button:nth-child(3){background:#f9a8d4}.time button:nth-child(4){background:#86efac}.time button:nth-child(5){background:#c4b5fd}.time button:nth-child(6){background:#fdba74}
+.time button span{display:block;font-size:34px}.time button.on{outline:3px solid #fff}
+.morph{display:flex;justify-content:center;align-items:center;gap:18px;font-size:54px;margin:8px 0}
+.morph i{font-style:normal;font-size:28px;animation:go 1.4s infinite alternate}
+@keyframes go{to{transform:translateX(12px)}}
+@media(prefers-reduced-motion:reduce){.morph i{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header class="card w12">
+<h1>AMINE.EXE</h1>
+<p style="font-size:20px">The human operating system. Still learning. Still building. Never running on autopilot.</p>
+<p id="toast" role="status" style="margin:12px 0"></p>
+<div class="row"><button id="present">Presentation mode</button><button id="restart">Restart</button></div>
+</header>
+
+<section class="card"><h2>Identity card</h2>
+<button id="photo" aria-label="Add your photo">👤</button><input type="file" id="file" accept="image/*" hidden>
+<p><b>Amine Ben Abdallah</b><br>Sfax, Tunisia · Nursing background<br>AIESEC in Thyna since 10 Oct 2025<br>oGV Team Leader, term 26.27<br>Now IM Manager for MMB 27.28 (selected, just starting)<br>Applying: Data Management TM, EST 27.28</p>
+<p class="m edit">Tap the circle to add a photo.</p></section>
+
+<section class="card w8"><h2>Journey log</h2><div class="time" id="journey"></div><p class="out" id="journeyOut" aria-live="polite"></p></section>
+
+<section class="card"><h2>Personality scanner</h2><div class="row" id="traits"></div><p class="out" id="traitsOut" aria-live="polite"></p><p class="m">Observations, not a psychological test.</p></section>
+
+<section class="card"><h2>Skill radar</h2><svg id="radar" viewBox="0 0 320 260" role="img" aria-label="Exposure: research data, Excel and SPSS, documentation, member engagement, OC work. Medium: dashboards. Still to develop: Apps Script, GraphQL."></svg>
+<p class="m">Outer points: experience. Middle: medium (dashboards). Inner: still learning.</p></section>
+
+<section class="card"><h2>AIESEC career map</h2><div class="row" id="map"></div><p class="out" id="mapOut" aria-live="polite"></p></section>
+
+<section class="card w6"><h2>Plot twist: nursing</h2>
+<div class="morph" role="img" aria-label="From a nursing clipboard to a data dashboard">📋<i>➜</i>📊</div>
+<p style="margin-bottom:8px"><b>From monitoring patients to monitoring KPIs. Apparently, monitoring is a recurring theme.</b></p>
+<p>Patient information, clinical documentation, monitoring and research methods.</p>
+<p style="margin-top:8px">PFE: coping and self-efficacy among nurses at CHU Hédi Chaker, Sfax, using Brief COPE, SEG, online questionnaires, Excel and SPSS.</p>
+<p style="margin-top:8px;color:var(--c)">Data is never just numbers. It is people, situations and real outcomes.</p></section>
+
+<section class="card w6"><h2>Operating system: core values</h2><div class="row" id="values"></div><p class="out" id="valuesOut" aria-live="polite"></p></section>
+
+<section class="card w8"><h2>Bug report (unfiltered)</h2><div class="row" id="bugs"></div><div class="out" id="bugsOut" aria-live="polite"></div></section>
+
+<section class="card"><h2>Future updates</h2><ul>
+<li>Advanced Google Sheets</li><li>Data cleaning and standardization</li><li>Advanced dashboards</li><li>Apps Script, GraphQL and APIs</li><li>System optimization and documentation</li><li>Entity-level information management</li></ul></section>
+
+<section class="card w12" style="text-align:center;padding:40px 20px">
+<p class="m">Personal motto</p>
+<p style="font-size:clamp(22px,4vw,38px);font-weight:800">“Data is like life: it’s full of patterns, missing values, and people who swear they updated the spreadsheet.”</p>
+<p style="margin-top:10px">— Amine Ben Abdallah</p>
+<p style="color:var(--c);font-size:20px;margin-top:14px">Not a finished product. A work in progress with ambitious release notes.</p></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+function tabs(id,data){
+ const box=$('#'+id),out=$('#'+id+'Out');
+ box.innerHTML=data.map(d=>`<button>${d[0]}</button>`).join('');
+ const b=[...box.children];
+ const pick=i=>{b.forEach((x,j)=>{x.classList.toggle('on',i===j);x.setAttribute('aria-pressed',i===j)});out.innerHTML=data[i][1]};
+ b.forEach((x,i)=>x.onclick=()=>pick(i));pick(0);return pick;
+}
+const all=[
+tabs('journey',[["<span>🚀</span>Oct 2025: the beginning","Joined AIESEC in Thyna and started exploring its culture and functions."],["<span>🧭</span>oGV Team Leader","First leadership experience: follow-up, motivation, accountability, approvals, disengagement and ghosting. I was also responsible for data and worked in synergy with IM."],["<span>🎪</span>OC experience","Organizing Committee experience."],["<span>📊</span>Data, Audit and CXP","Customer flow, tracking, reporting, processes and SoPs."],["<span>🔀</span>MMB 27.28 plot twist","Applied for Finance and OGX Manager, and was selected as IM Manager."],["<span>🎯</span>EST application","Applying for Data Management TM, to go beyond the LC."]]),
+tabs('traits',[["Ambitious","I don’t just complete an application. Sometimes it becomes bigger than the position."],["Curious","I explore departments instead of staying in one."],["Reflective","When something doesn’t go well, I look for what I could have done differently."],["Strategic","I ask why, and what would happen in a real situation."],["Detail-oriented","I notice when an answer is generic or doesn’t sound like me."]]),
+tabs('map',[["oGV leadership","Lesson: monitoring isn’t leading. Members need presence, communication and trust."],["OC experience","Organizing Committee experience."],["Data and CXP","Data management, customer flow, tracking, reporting and standards."],["Finance and OGX","Applied only: I explored budgeting, fee collection, products and suppliers for my application."],["IM","My next role as manager, and why I’m looking at the entity level."]]),
+tabs('values',[["Accountability","I own my part."],["Reliability","Consistency over impressive self-description."],["Learning","There’s always a next version."],["Communication","Speak up early, then adapt."],["Commitment","Mutual: I persevere, as long as there’s room to add value and impact."]]),
+tabs('bugs',[["The endless application","One question becomes research, frameworks, drafts, videos and a redesign. Then: “Make it stronger.”"],["Overthinking","40 minutes deciding how to introduce myself, before introducing myself."],["Position collector","oGV TL, OC, Data, IM… and EST soon. Finance and OGX? I only applied, I didn’t get them."],["Strategic beginner","Ambition: national-level systems. Current status: “Explain Apps Script to me from zero.”"],["Revision department","“Shorter.” “More detailed.” “Not like this.” The final version is never final."],["Leadership paradox","I want stronger teams, and sometimes need reminding that presence matters as much as planning."]])];
+
+// radar: 2 = exposure, 1 = to develop
+const skills=[["Research data",2],["Excel/SPSS",2],["Documentation",2],["Engagement",2],["OC work",2],["Dashboards",1.5],["Apps Script",1],["GraphQL",1]];
+const pt=(i,r)=>{const a=i/skills.length*2*Math.PI-Math.PI/2;return[160+r*Math.cos(a),130+r*Math.sin(a)]};
+const poly=f=>skills.map((s,i)=>pt(i,f(s)).join(',')).join(' ');
+$('#radar').innerHTML=[45,90].map(r=>`<polygon points="${poly(()=>r)}" fill="none" stroke="#2a3f6b"/>`).join('')+`<polygon points="${poly(s=>s[1]*45)}" fill="#22d3ee44" stroke="#22d3ee" stroke-width="2"/>`+skills.map((s,i)=>{const[x,y]=pt(i,108);return`<text x="${x}" y="${y+4}" text-anchor="middle">${s[0]}</text>`}).join('');
+
+const alerts=["SYSTEM ALERT: Overthinking detected.","PROCESS RUNNING: Rewriting the same answer for the 7th time.","NEW UPDATE AVAILABLE: Learning Apps Script.","WARNING: Too many open AIESEC tabs.","ACHIEVEMENT UNLOCKED: Selected as IM Manager.","NEXT MISSION: EST, soon."];
+let n=0;const show=()=>$('#toast').textContent=alerts[n++%alerts.length];
+show();let timer=setInterval(show,3500);
+$('#restart').onclick=()=>{all.forEach(p=>p(0));n=0;show();clearInterval(timer);timer=setInterval(show,3500);scrollTo(0,0)};
+$('#present').onclick=e=>{e.target.textContent=document.body.classList.toggle('present')?'Exit presentation':'Presentation mode'};
+$('#photo').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=e.target.files[0];if(f){$('#photo').style.backgroundImage=`url(${URL.createObjectURL(f)})`;$('#photo').textContent=''}};
+</script>
+</body>
+</html>
